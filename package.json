@@ -1,0 +1,21 @@
+{
+    "name": "Prototype Centralized Website",
+    "version": "1.0.0",
+    "scripts": {
+      "httpStart": "http-server frontend -c-1",
+      "phpStart": "php -S localhost:8000 -t .",
+      "watch": "grunt watch"
+    },
+    "author": "Patrick James O. De Leon",
+    "license": "AGPLv3.0",
+    "devDependencies": {
+        "grunt": "^1.6.1",
+        "grunt-cli": "^1.5.0",
+        "grunt-contrib-sass": "^2.0.0",
+        "grunt-contrib-watch": "^1.1.0",
+        "http-server": "^14.1.1"
+    },
+    "main": "Gruntfile.js",
+    "keywords": [],
+    "type": "commonjs"
+}
