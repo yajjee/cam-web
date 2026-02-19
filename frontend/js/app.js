@@ -29,6 +29,7 @@ const App = {
         authKey: '',
       },
       authError: '',
+      loadingMessage: null,
       registeredUsers: registered,
       roles: ['Municipal Mayor', 'Municipal Administrator', 'Municipal Treasurer', 'Municipal Secretary', 'Staff'],
       menuOpen: false,
@@ -49,7 +50,7 @@ const App = {
         { label: 'About', href: '#about', route: false },
         { label: 'Services', href: '#services', route: false, dropdown: true },
         { label: 'News', href: '#news', route: false },
-        { label: 'Contact', href: '#contact', route: false },
+        { label: 'Contact Us', href: '#contact', route: false },
       ],
       servicesDropdownOpen: false,
       services: [
@@ -106,7 +107,7 @@ const App = {
       this.authError = '';
       this.authMode = this.authMode === 'login' ? 'register' : 'login';
     },
-    login() {
+    async login() {
       this.authError = '';
       const { email, password, otp } = this.loginForm;
       if (!email.trim() || !password) {
@@ -117,20 +118,33 @@ const App = {
         this.authError = 'Please enter your OTP.';
         return;
       }
-      const user = this.registeredUsers.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
-      if (!user || user.password !== password) {
-        this.authError = 'Invalid email or password.';
-        return;
-      }
-      if (this.authAccountType === 'elevated' && !user.role) {
-        this.authError = 'No elevated account found for this email.';
-        return;
-      }
-      this.currentUser = { name: user.fullname || user.name, email: user.email, role: user.role };
+      
+      this.loadingMessage = 'Logging in...';
+
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.currentUser));
-      } catch (_) {}
-      this.closeAuthModal();
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        const user = this.registeredUsers.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+        if (!user || user.password !== password) {
+          this.authError = 'Invalid email or password.';
+          this.loadingMessage = null;
+          return;
+        }
+        if (this.authAccountType === 'elevated' && !user.role) {
+          this.authError = 'No elevated account found for this email.';
+          this.loadingMessage = null;
+          return;
+        }
+        this.currentUser = { name: user.fullname || user.name, email: user.email, role: user.role };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.currentUser));
+        } catch (_) {}
+        this.closeAuthModal();
+      } catch (error) {
+        this.authError = 'An error occurred during login. Please try again.';
+      } finally {
+        this.loadingMessage = null;
+      }
     },
     register() {
       this.authError = '';
@@ -185,13 +199,19 @@ const App = {
       } catch (_) {}
       this.closeAuthModal();
     },
-    logout() {
-      this.currentUser = null;
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (_) {}
+    async logout() {
+      this.loadingMessage = 'Logging out...';
       this.closeMenu();
       this.profileBarOpen = false;
+      try {
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        this.currentUser = null;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+      } finally {
+        this.loadingMessage = null;
+      }
     },
     toggleProfileBar() {
       this.profileBarOpen = !this.profileBarOpen;
@@ -336,11 +356,15 @@ const App = {
     },
     onServicesNavClick(e) {
       e.preventDefault();
-      this.closeMenu();
-      this.currentView = 'landing';
-      window.location.hash = '#services';
-      this.scheduleScrollToSection();
-      this.servicesDropdownOpen = !this.servicesDropdownOpen;
+      if (this.currentView === 'landing') {
+        this.closeMenu();
+        window.location.hash = '#services';
+        this.scheduleScrollToSection();
+        this.servicesDropdownOpen = !this.servicesDropdownOpen;
+      } else {
+        this.menuOpen = false;
+        this.servicesDropdownOpen = !this.servicesDropdownOpen;
+      }
     },
     onServiceNavClick(service) {
       this.servicesDropdownOpen = false;
@@ -528,7 +552,10 @@ const App = {
                   <a href="#" class="auth-form__link" @click.prevent>Forgot Password?</a>
                 </p>
                 <p v-if="authError" class="auth-form__error">{{ authError }}</p>
-                <button type="submit" class="auth-form__submit">Login</button>
+                <button type="submit" class="auth-form__submit" :disabled="!!loadingMessage">
+                  <span v-if="loadingMessage === 'Logging in...'">Logging in...</span>
+                  <span v-else>Login</span>
+                </button>
                 <div class="auth-form__divider"></div>
                 <p class="auth-form__switch" v-if="authAccountType === 'member'">
                   Don't have an account?
@@ -642,7 +669,8 @@ const App = {
       </div>
 
       <main>
-        <template v-if="currentView === 'landing'">
+        <Transition name="page" mode="out-in">
+          <div v-if="currentView === 'landing'" key="landing" class="page-view">
           <section id="home" class="hero">
             <div class="hero__content hero__content--overlay">
               <h1 class="hero__title">Welcome to Camaligan</h1>
@@ -686,7 +714,7 @@ const App = {
                     <span class="service-card__icon-inner">{{ item.icon }}</span>
                   </div>
                   <h3 class="service-card__title service-card__title--tax">{{ item.title }}</h3>
-                  <button type="button" class="service-card__btn" @click.stop="handleServiceClick(item)">{{ item.action }}</button>
+                  <p class="service-card__text">{{ item.description }}</p>
                 </article>
               </div>
               <div v-else class="services-grid">
@@ -743,9 +771,9 @@ const App = {
               </div>
             </div>
           </section>
-        </template>
+          </div>
 
-        <section v-else-if="currentView === 'rpt'" class="rpt-shell">
+          <section v-else-if="currentView === 'rpt'" key="rpt" class="rpt-shell page-view">
           <div class="rpt-topbar">RPT [as AFO] - {{ rptView === 'reports' ? rptReportTab : rptView === 'settings' && rptSettingsTab === 'fees' ? 'Fees and Charges' : rptView === 'assign' ? 'Assign Accountable Forms' : rptView === 'users' ? 'Manage Users' : rptView === 'authKeys' ? 'Manage Auth Keys' : 'Settings' }}</div>
           <div class="rpt-layout">
             <aside class="rpt-sidebar">
@@ -1246,7 +1274,7 @@ const App = {
           </div>
         </section>
 
-        <section v-else-if="currentView === 'collector'" class="collector-shell">
+          <section v-else-if="currentView === 'collector'" key="collector" class="collector-shell page-view">
           <div class="collector-layout">
             <aside class="collector-sidebar">
               <div class="collector-user">
@@ -1418,6 +1446,7 @@ const App = {
             </div>
           </div>
         </section>
+        </Transition>
       </main>
 
       <!-- QR Code Setup Modal -->
@@ -1555,6 +1584,21 @@ const App = {
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- Loading Overlay: circle centered in the middle of the page -->
+      <div v-if="loadingMessage" class="loading-overlay">
+        <svg class="loading-circle" viewBox="0 0 50 50" aria-hidden="true">
+          <defs>
+            <linearGradient id="loading-circle-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1a5f4a" stop-opacity="1"/>
+              <stop offset="40%" stop-color="#2d7a62" stop-opacity="0.8"/>
+              <stop offset="70%" stop-color="rgba(45,122,98,0.35)"/>
+              <stop offset="100%" stop-color="rgba(26,95,74,0)"/>
+            </linearGradient>
+          </defs>
+          <circle class="loading-circle__ring" cx="25" cy="25" r="22" fill="none" stroke="url(#loading-circle-gradient)" stroke-width="4" stroke-linecap="round" stroke-dasharray="35 110"/>
+        </svg>
       </div>
 
       <footer class="footer footer--tax-system">
