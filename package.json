@@ -4,7 +4,8 @@
     "scripts": {
       "httpStart": "http-server frontend -c-1",
       "phpStart": "php -S localhost:8000 -t .",
-      "watch": "grunt watch"
+      "watch": "grunt watch",
+      "build:css": "sass frontend/css/main.scss frontend/css/style.css --no-source-map"
     },
     "author": "Patrick James O. De Leon",
     "license": "AGPLv3.0",
@@ -13,7 +14,8 @@
         "grunt-cli": "^1.5.0",
         "grunt-contrib-sass": "^2.0.0",
         "grunt-contrib-watch": "^1.1.0",
-        "http-server": "^14.1.1"
+        "http-server": "^14.1.1",
+        "sass": "^1.69.0"
     },
     "main": "Gruntfile.js",
     "keywords": [],

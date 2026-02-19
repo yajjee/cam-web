@@ -1,0 +1,58 @@
+<header class="header header--home">
+  <div class="header__inner">
+    <nav class="header__nav">
+      <a href="#home" class="header__nav-link">Home</a>
+      <a href="#about" class="header__nav-link">About Us</a>
+      <div class="header__nav-item header__nav-item--dropdown" data-dropdown>
+        <button type="button" class="header__nav-link header__nav-link--dropdown" :class="{ 'is-open': servicesDropdownOpen }" @click.prevent="onServicesButtonClick" aria-haspopup="true" :aria-expanded="servicesDropdownOpen">
+          Services <span class="header__dropdown-arrow">&#9660;</span>
+        </button>
+        <div v-show="servicesDropdownOpen" class="header__nav-dropdown-menu" @click.stop>
+          <a v-for="(item, index) in servicesList" :key="index" :href="'#service-' + index" class="header__nav-dropdown-item" @click="handleServiceDropdownClick">{{ item.subtitle ? item.title + ' ' + item.subtitle : item.title }}</a>
+        </div>
+      </div>
+      <a href="#menu4" class="header__nav-link" @click="!isLoggedIn && ($event.preventDefault(), openModal('loginChoice'))">Menu Item 4</a>
+      <a href="#menu5" class="header__nav-link" @click="!isLoggedIn && ($event.preventDefault(), openModal('loginChoice'))">Contact Us</a>
+    </nav>
+    <div class="header__actions">
+      <template v-if="!isLoggedIn">
+        <div class="header__dropdown" data-dropdown>
+          <button type="button" class="header__btn header__btn--signup" :class="{ 'is-open': signupDropdownOpen }" @click.prevent="toggleSignupDropdown" aria-haspopup="true" :aria-expanded="signupDropdownOpen">
+            Signup <span class="header__dropdown-arrow">&#9660;</span>
+          </button>
+          <div v-show="signupDropdownOpen" class="header__dropdown-menu" @click.stop>
+            <a href="#" class="header__dropdown-item" @click.prevent="openModal('signUpNormal'); signupDropdownOpen = false">Normal Member</a>
+            <a href="#" class="header__dropdown-item" @click.prevent="openModal('signUpElevated'); signupDropdownOpen = false">Elevated Member</a>
+          </div>
+        </div>
+        <div class="header__dropdown" data-dropdown>
+          <button type="button" class="header__btn header__btn--login" :class="{ 'is-open': loginDropdownOpen }" @click.prevent="toggleLoginDropdown" aria-haspopup="true" :aria-expanded="loginDropdownOpen">
+            Login <span class="header__dropdown-arrow">&#9660;</span>
+          </button>
+          <div v-show="loginDropdownOpen" class="header__dropdown-menu" @click.stop>
+            <a href="#" class="header__dropdown-item" @click.prevent="loginMemberType = 'normal'; openModal('login'); loginDropdownOpen = false">Normal Member</a>
+            <a href="#" class="header__dropdown-item" @click.prevent="loginMemberType = 'elevated'; openModal('login'); loginDropdownOpen = false">Elevated Member</a>
+          </div>
+        </div>
+      </template>
+      <div v-else class="header__profile-wrap" data-dropdown>
+        <button type="button" class="header__profile-btn" :class="{ 'is-open': profileDropdownOpen }" @click.prevent="profileDropdownOpen = !profileDropdownOpen" aria-haspopup="true" :aria-expanded="profileDropdownOpen">
+          <span class="header__profile-avatar">{{ currentUser.initials }}</span>
+          <span class="header__profile-name">{{ currentUser.displayName }}</span>
+          <span class="header__dropdown-arrow">&#9660;</span>
+        </button>
+        <div v-show="profileDropdownOpen" class="header__dropdown-menu header__dropdown-menu--profile" @click.stop>
+          <div class="header__profile-info">
+            <div class="header__profile-email">{{ currentUser.email }}</div>
+            <div class="header__profile-type">{{ currentUser.memberType === 'elevated' ? 'Elevated Member' : 'Normal Member' }}</div>
+          </div>
+          <a href="#" class="header__dropdown-item" @click.prevent="profileDropdownOpen = false">Profile</a>
+          <a href="#" class="header__dropdown-item" @click.prevent="logout">Logout</a>
+        </div>
+      </div>
+    </div>
+    <button class="header__toggle" type="button" @click="toggleMenu" aria-label="Toggle menu">
+      &#9776;
+    </button>
+  </div>
+</header>

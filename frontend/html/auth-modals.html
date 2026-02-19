@@ -1,0 +1,319 @@
+﻿    <!-- Auth overlay & modals -->
+    <div class="auth-overlay" :class="{ 'is-visible': authModal }" @click.self="closeAuthModal">
+      <!-- Sign Up: choose member type -->
+      <div v-show="authModal === 'signUpChoice'" class="auth-modal auth-modal--choice" @click.stop>
+        <button type="button" class="auth-modal__close" aria-label="Close" @click="closeAuthModal">&times;</button>
+        <div class="auth-modal__header">
+          <h2 class="auth-modal__title">Sign Up</h2>
+          <p class="auth-modal__subtitle">Choose your account type to get started.</p>
+        </div>
+        <div class="auth-modal__body">
+          <div class="auth-choice-grid">
+            <button type="button" class="auth-choice-card" @click="openModal('signUpNormal')">
+              <span class="auth-choice-card__label">Normal Member</span>
+              <span class="auth-choice-card__hint">Register with email verification</span>
+            </button>
+            <button type="button" class="auth-choice-card" @click="openModal('signUpElevated')">
+              <span class="auth-choice-card__label">Elevated Member</span>
+              <span class="auth-choice-card__hint">Register with authenticator app (OTP/QR)</span>
+            </button>
+          </div>
+          <p class="auth-footer-text">Already have an account? <a href="#" @click.prevent="openModal('loginChoice')">Login</a></p>
+        </div>
+      </div>
+
+      <!-- Login: choose member type -->
+      <div v-show="authModal === 'loginChoice'" class="auth-modal auth-modal--choice" @click.stop>
+        <button type="button" class="auth-modal__close" aria-label="Close" @click="closeAuthModal">&times;</button>
+        <div class="auth-modal__header">
+          <h2 class="auth-modal__title">Login</h2>
+          <p class="auth-modal__subtitle">Choose your account type to continue.</p>
+        </div>
+        <div class="auth-modal__body">
+          <div class="auth-choice-grid">
+            <button type="button" class="auth-choice-card" @click="loginMemberType = 'normal'; openModal('login')">
+              <span class="auth-choice-card__label">Normal Member</span>
+              <span class="auth-choice-card__hint">Login with email and password</span>
+            </button>
+            <button type="button" class="auth-choice-card" @click="loginMemberType = 'elevated'; openModal('login')">
+              <span class="auth-choice-card__label">Elevated Member</span>
+              <span class="auth-choice-card__hint">Login with email, password and Google OTP</span>
+            </button>
+          </div>
+          <p class="auth-footer-text">Don't have an account? <a href="#" @click.prevent="openModal('signUpChoice')">Signup</a></p>
+        </div>
+      </div>
+
+      <!-- Normal Member Sign Up -->
+      <div v-show="authModal === 'signUpNormal'" class="auth-modal" @click.stop>
+        <button type="button" class="auth-modal__close" aria-label="Close" @click="closeAuthModal">&times;</button>
+        <div class="auth-modal__header">
+          <h2 class="auth-modal__title">Sign Up</h2>
+          <p class="auth-modal__subtitle">Enter your details below to create your account and get started!</p>
+        </div>
+        <div class="auth-modal__body">
+          <form class="auth-modal__grid" @submit.prevent="submitNormalSignUp">
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Last Name</span>
+              <div class="auth-input-group">
+                <input type="text" class="auth-input" v-model="normalForm.lastName" placeholder="Last Name" required>
+                <span class="auth-input-icon">&#128100;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">First Name</span>
+              <div class="auth-input-group">
+                <input type="text" class="auth-input" v-model="normalForm.firstName" placeholder="First Name" required>
+                <span class="auth-input-icon">&#128100;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Middle Name</span>
+              <div class="auth-input-group">
+                <input type="text" class="auth-input" v-model="normalForm.middleName" placeholder="Middle Name">
+                <span class="auth-input-icon">&#128100;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Email</span>
+              <div class="auth-input-group">
+                <input type="email" class="auth-input" v-model="normalForm.email" placeholder="Email" required>
+                <span class="auth-input-icon">&#9993;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Date of Birth</span>
+              <div class="auth-input-group">
+                <input type="date" class="auth-input" v-model="normalForm.dateOfBirth" required>
+                <span class="auth-input-icon">&#128197;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Address</span>
+              <div class="auth-input-group">
+                <input type="text" class="auth-input" v-model="normalForm.address" placeholder="Address" required>
+                <span class="auth-input-icon">&#128205;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Password</span>
+              <div class="auth-input-group">
+                <input :type="showNormalPassword ? 'text' : 'password'" class="auth-input" v-model="normalForm.password" placeholder="Password" required>
+                <button type="button" class="auth-input-icon-btn" @click="showNormalPassword = !showNormalPassword" aria-label="Toggle password">&#128065;</button>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Confirm Password</span>
+              <div class="auth-input-group">
+                <input :type="showNormalConfirm ? 'text' : 'password'" class="auth-input" v-model="normalForm.confirmPassword" placeholder="Confirm Password" required>
+                <button type="button" class="auth-input-icon-btn" @click="showNormalConfirm = !showNormalConfirm" aria-label="Toggle password">&#128065;</button>
+              </div>
+            </div>
+            <div class="auth-modal__grid-full">
+              <button type="submit" class="auth-btn">Register</button>
+            </div>
+          </form>
+          <p class="auth-footer-text">Already have an account? <a href="#" @click.prevent="openModal('loginChoice')">Login</a></p>
+        </div>
+      </div>
+
+      <!-- Email Validation (OTP for normal member) -->
+      <div v-show="authModal === 'emailValidation'" class="auth-modal" @click.stop>
+        <button type="button" class="auth-modal__close" aria-label="Close" @click="closeAuthModal">&times;</button>
+        <div class="auth-modal__header">
+          <h2 class="auth-modal__title">Email Validation</h2>
+          <p class="auth-modal__subtitle">Type in the Verification Code we sent to your email.</p>
+        </div>
+        <div class="auth-modal__body">
+          <div class="auth-otp-section">
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Verification Code</span>
+              <input type="text" class="auth-input" v-model="emailOtpCode" placeholder="Verification Code" maxlength="6" inputmode="numeric" pattern="[0-9]*">
+            </div>
+          </div>
+          <div class="auth-otp-actions">
+            <button type="button" class="auth-btn auth-btn--small" @click="resendEmailOtp">Resend OTP</button>
+            <button type="button" class="auth-btn" @click="verifyEmailOtp">Verify</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Elevated Member Sign Up -->
+      <div v-show="authModal === 'signUpElevated'" class="auth-modal auth-modal--wide" @click.stop>
+        <button type="button" class="auth-modal__close" aria-label="Close" @click="closeAuthModal">&times;</button>
+        <div class="auth-modal__header">
+          <h2 class="auth-modal__title">Sign Up</h2>
+          <p class="auth-modal__subtitle">Enter your data below to create an account and get started.</p>
+        </div>
+        <div class="auth-modal__body">
+          <form class="auth-modal__grid" @submit.prevent="submitElevatedSignUp">
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Last Name</span>
+              <div class="auth-input-group">
+                <input type="text" class="auth-input" v-model="elevatedForm.lastName" placeholder="Last Name" required>
+                <span class="auth-input-icon">&#128100;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">First Name</span>
+              <div class="auth-input-group">
+                <input type="text" class="auth-input" v-model="elevatedForm.firstName" placeholder="First Name" required>
+                <span class="auth-input-icon">&#128100;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Middle Name</span>
+              <div class="auth-input-group">
+                <input type="text" class="auth-input" v-model="elevatedForm.middleName" placeholder="Middle Name">
+                <span class="auth-input-icon">&#128100;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Email</span>
+              <div class="auth-input-group">
+                <input type="email" class="auth-input" v-model="elevatedForm.email" placeholder="Email" required>
+                <span class="auth-input-icon">&#9993;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Date of Birth</span>
+              <div class="auth-input-group">
+                <input type="date" class="auth-input" v-model="elevatedForm.dateOfBirth" required>
+                <span class="auth-input-icon">&#128197;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Address</span>
+              <div class="auth-input-group">
+                <input type="text" class="auth-input" v-model="elevatedForm.address" placeholder="Address" required>
+                <span class="auth-input-icon">&#128205;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Office</span>
+              <div class="auth-input-group">
+                <select class="auth-input" v-model="elevatedForm.office" required>
+                  <option value="">Select Office</option>
+                  <option value="office1">Office 1</option>
+                  <option value="office2">Office 2</option>
+                </select>
+                <span class="auth-input-icon">&#9660;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">User Role</span>
+              <div class="auth-input-group">
+                <select class="auth-input" v-model="elevatedForm.userRole" required>
+                  <option value="">Select Role</option>
+                  <option value="admin">Admin</option>
+                  <option value="manager">Manager</option>
+                  <option value="staff">Staff</option>
+                </select>
+                <span class="auth-input-icon">&#9660;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap auth-modal__grid-full">
+              <span class="auth-input-wrap__label">Office Rank / Role / Designation</span>
+              <input type="text" class="auth-input" v-model="elevatedForm.officeRank" placeholder="Office Rank/Role/Designation">
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Password</span>
+              <div class="auth-input-group">
+                <input :type="showElevatedPassword ? 'text' : 'password'" class="auth-input" v-model="elevatedForm.password" placeholder="Password" required>
+                <button type="button" class="auth-input-icon-btn" @click="showElevatedPassword = !showElevatedPassword" aria-label="Toggle password">&#128065;</button>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Confirm Password</span>
+              <div class="auth-input-group">
+                <input :type="showElevatedConfirm ? 'text' : 'password'" class="auth-input" v-model="elevatedForm.confirmPassword" placeholder="Confirm Password" required>
+                <button type="button" class="auth-input-icon-btn" @click="showElevatedConfirm = !showElevatedConfirm" aria-label="Toggle password">&#128065;</button>
+              </div>
+            </div>
+            <div class="auth-input-wrap auth-modal__grid-full">
+              <span class="auth-input-wrap__label">Authorization Key</span>
+              <div class="auth-input-group">
+                <input type="text" class="auth-input" v-model="elevatedForm.authorizationKey" placeholder="Authorization Key" required>
+                <span class="auth-input-icon">&#128274;</span>
+              </div>
+            </div>
+            <div class="auth-modal__grid-full">
+              <button type="submit" class="auth-btn">Submit</button>
+            </div>
+          </form>
+          <p class="auth-footer-text">Already have an account? <a href="#" @click.prevent="openModal('loginChoice')">Login</a></p>
+        </div>
+      </div>
+
+      <!-- 01b2a: OTP Registration (QR for elevated member) -->
+      <div v-show="authModal === 'otpRegistration'" class="auth-modal" @click.stop>
+        <button type="button" class="auth-modal__close" aria-label="Close" @click="closeAuthModal">&times;</button>
+        <div class="auth-modal__header">
+          <h2 class="auth-modal__title">OTP Registration</h2>
+          <p class="auth-modal__subtitle">Scan the QR Code below or manually input the Setup Key using your authenticator App.</p>
+        </div>
+        <div class="auth-modal__body">
+          <div class="auth-qr-section">
+            <div class="auth-qr-code">
+              <img :src="elevatedOtpQrDataUrl" alt="QR Code for authenticator" v-if="elevatedOtpQrDataUrl">
+              <span v-else style="color:#666;">QR</span>
+            </div>
+            <div class="auth-setup-key">
+              <span>Setup Key:</span>
+              <code>{{ elevatedOtpSetupKey }}</code>
+              <button type="button" class="auth-btn auth-btn--small" @click="copyOtpSetupKey">Copy OTP</button>
+            </div>
+          </div>
+          <div class="auth-input-wrap auth-otp-section">
+            <span class="auth-input-wrap__label">Input the generated OTP code</span>
+            <input type="text" class="auth-input" v-model="elevatedOtpCode" placeholder="Enter OTP code" maxlength="6" inputmode="numeric">
+          </div>
+          <button type="button" class="auth-btn" @click="checkElevatedOtp">Check OTP</button>
+        </div>
+      </div>
+
+      <!-- Login: Normal Member (01c1a) / Elevated Member (01c1b) -->
+      <div v-show="authModal === 'login'" class="auth-modal" @click.stop>
+        <button type="button" class="auth-modal__close" aria-label="Close" @click="closeAuthModal">&times;</button>
+        <div class="auth-modal__header">
+          <h2 class="auth-modal__title auth-modal__title--welcome">Welcome Back</h2>
+          <p class="auth-modal__subtitle">Login to your account below.</p>
+        </div>
+        <div class="auth-modal__body">
+          <form @submit.prevent="submitLogin" class="auth-login-form">
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Email</span>
+              <div class="auth-input-group">
+                <input type="email" class="auth-input" v-model="loginForm.email" placeholder="Email" required>
+                <span class="auth-input-icon">&#9993;</span>
+              </div>
+            </div>
+            <div class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Password</span>
+              <div class="auth-input-group">
+                <input :type="showLoginPassword ? 'text' : 'password'" class="auth-input" v-model="loginForm.password" placeholder="Password" required>
+                <button type="button" class="auth-input-icon-btn" @click="showLoginPassword = !showLoginPassword" aria-label="Toggle password">&#128065;</button>
+              </div>
+            </div>
+            <div v-show="loginMemberType === 'elevated'" class="auth-input-wrap">
+              <span class="auth-input-wrap__label">Google OTP</span>
+              <div class="auth-input-group">
+                <input type="text" class="auth-input" v-model="loginForm.googleOtp" placeholder="Google OTP" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+                <span class="auth-input-icon">&#128274;</span>
+              </div>
+            </div>
+            <button type="submit" class="auth-btn">Login</button>
+          </form>
+          <p class="auth-footer-text">Don't have an account? <a href="#" @click.prevent="openModal('signUpChoice')">Signup</a></p>
+        </div>
+      </div>
+
+      <!-- Successful Registration (both flows) -->
+      <div v-show="authModal === 'success'" class="auth-modal" @click.stop>
+        <button type="button" class="auth-modal__close" aria-label="Close" @click="closeAuthModal">&times;</button>
+        <div class="auth-modal__body auth-success-modal">
+          <h2 class="auth-success-modal__title">Success</h2>
+          <p class="auth-success-modal__text">You can now proceed to <a href="#" class="auth-success-modal__link" @click.prevent="goToLoginAfterSuccess">logging in</a>.</p>
+        </div>
+      </div>
+    </div>

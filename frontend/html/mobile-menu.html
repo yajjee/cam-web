@@ -1,0 +1,30 @@
+<div class="overlay" :class="{ 'is-visible': mobileMenuOpen }" @click="closeMenu"></div>
+<aside class="mobile-menu" :class="{ 'is-open': mobileMenuOpen }">
+  <button class="mobile-menu__close" type="button" @click="closeMenu" aria-label="Close menu">&times;</button>
+  <nav class="mobile-menu__nav">
+    <a href="#home" class="mobile-menu__link" @click="closeMenu">Home</a>
+    <a href="#about" class="mobile-menu__link" @click="closeMenu">About Us</a>
+    <div class="mobile-menu__item mobile-menu__item--dropdown">
+      <button type="button" class="mobile-menu__link mobile-menu__link--parent" :class="{ 'is-open': servicesMobileOpen }" @click="scrollToServices(); closeMenu()">
+        Services <span class="mobile-menu__dropdown-arrow">&#9660;</span>
+      </button>
+      <div v-show="servicesMobileOpen" class="mobile-menu__sublinks">
+        <a v-for="(item, index) in servicesList" :key="index" :href="'#service-' + index" class="mobile-menu__sublink" @click="handleServiceDropdownClickMobile">{{ item.subtitle ? item.title + ' ' + item.subtitle : item.title }}</a>
+      </div>
+    </div>
+    <a href="#menu4" class="mobile-menu__link" @click="!isLoggedIn ? ($event.preventDefault(), openModal('loginChoice'), closeMenu()) : closeMenu()">Menu Item 4</a>
+    <a href="#menu5" class="mobile-menu__link" @click="!isLoggedIn ? ($event.preventDefault(), openModal('loginChoice'), closeMenu()) : closeMenu()">Contact Us</a>
+    <template v-if="!isLoggedIn">
+      <a href="#" class="mobile-menu__link" @click.prevent="openModal('signUpChoice'); closeMenu()">Signup</a>
+      <a href="#" class="mobile-menu__link" @click.prevent="openModal('loginChoice'); closeMenu()">Login</a>
+    </template>
+    <template v-else>
+      <div class="mobile-menu__user">
+        <span class="mobile-menu__user-avatar">{{ currentUser.initials }}</span>
+        <span class="mobile-menu__user-email">{{ currentUser.email }}</span>
+        <span class="mobile-menu__user-type">{{ currentUser.memberType === 'elevated' ? 'Elevated Member' : 'Normal Member' }}</span>
+      </div>
+      <a href="#" class="mobile-menu__link" @click.prevent="logout(); closeMenu()">Logout</a>
+    </template>
+  </nav>
+</aside>

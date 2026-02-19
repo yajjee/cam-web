@@ -1,0 +1,72 @@
+<main>
+  <section id="home" class="hero hero--initial">
+  </section>
+
+  <section id="services" class="section section--services">
+    <div class="section__inner">
+      <div class="section__header">
+        <h2 class="section__title">Services</h2>
+        <p class="section__desc">Choose a service to get started</p>
+      </div>
+      <div class="services-grid">
+        <article v-for="(item, index) in servicesList" :key="index" :id="'service-' + index" class="service-card" role="button" tabindex="0" @click="handleServiceProceed(item)" @keydown.enter="handleServiceProceed(item)" @keydown.space.prevent="handleServiceProceed(item)">
+          <div class="service-card__content">
+            <h3 class="service-card__title">
+              <span v-if="item.subtitle" class="service-card__title-line">{{ item.title }}</span>
+              <span v-if="item.subtitle" class="service-card__title-sub">{{ item.subtitle }}</span>
+              <template v-else>{{ item.title }}</template>
+            </h3>
+            <div class="service-card__icon" :class="'service-card__icon--' + item.icon">
+              <span class="service-card__icon-inner" v-html="item.iconSvg"></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="section__inner">
+      <div class="section__header">
+        <h2 class="section__title">Features</h2>
+        <p class="section__desc">Discover what makes us different</p>
+      </div>
+      <div class="features">
+        <article v-for="(feature, index) in features" :key="index" class="features__card">
+          <div class="features__icon">{{ feature.icon }}</div>
+          <h3 class="features__title">{{ feature.title }}</h3>
+          <p class="features__text">{{ feature.text }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <div class="section__inner">
+      <div class="section__header">
+        <h2 class="section__title">About Us</h2>
+        <p class="section__desc">Building solutions that matter</p>
+      </div>
+      <p class="section__desc" style="text-align: left; margin: 0;">
+        Customize this section with content from your Figma design. Update colors, typography,
+        and layout in <code>frontend/css/_variables.scss</code> to match your design specs.
+      </p>
+    </div>
+  </section>
+
+  <section id="menu5" class="section section--contact">
+    <div class="section__inner">
+      <div class="section__header">
+        <h2 class="section__title">Contact Us</h2>
+        <p class="section__desc">Get in touch with us</p>
+      </div>
+      <div class="contact-grid">
+        <article v-for="(item, index) in contactItems" :key="index" class="contact-card">
+          <div class="contact-card__icon" v-html="item.iconSvg"></div>
+          <h3 class="contact-card__label">{{ item.label }}</h3>
+          <p class="contact-card__value">{{ item.value }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
